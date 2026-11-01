@@ -8,8 +8,10 @@ import com.maloy.iremember.entity.user.Company;
 import com.maloy.iremember.entity.user.User;
 import com.maloy.iremember.enums.client.ClientStatus;
 import com.maloy.iremember.exceptions.client.ClientNotFoundException;
+import com.maloy.iremember.exceptions.finance.ClientHasTransactionsException;
 import com.maloy.iremember.exceptions.user.UserNotFoundException;
 import com.maloy.iremember.repositories.client.ClientRepository;
+import com.maloy.iremember.repositories.finance.TransactionRepository;
 import com.maloy.iremember.repositories.user.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ public class ClientService {
 
     private final ClientRepository clientRepository;
     private final UserRepository userRepository;
+    private final TransactionRepository transactionRepository;
 
     public Page<ClientResponse> getClients(Company company, Pageable pageable){
         return clientRepository.findAllByCompany(company, pageable)
@@ -88,6 +91,13 @@ public class ClientService {
     public void deleteClient(Company company ,Long clientId, User currentUser) {
         Client client = clientRepository.findByIdAndCompany(clientId, company)
                 .orElseThrow(() -> new ClientNotFoundException("Клиент с id " + clientId + " не найден"));
+
+        int count = transactionRepository.countByClientId(client.getId());
+        if (count > 0){
+            throw new ClientHasTransactionsException(
+                    "Неможливо видалити клієнта: спочатку видаліть його транзакції (" + count + " шт.) у розділі «Фінанси»"
+            );
+        }
 
         validatePermission(currentUser, client);
 

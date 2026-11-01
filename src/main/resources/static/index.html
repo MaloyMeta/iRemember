@@ -20,6 +20,7 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 10px}.sub{color
 .bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}.bar .sp{flex:1}
 .btn,.ghost{border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:var(--ac);color:#fff;font-weight:500}
 .btn:hover{filter:brightness(1.08)}.ghost{background:transparent;color:var(--ink);border:1px solid var(--bd)}.ghost:hover{background:var(--ac2)}
+.ghost:disabled{cursor:default;opacity:.6}.ghost:disabled:hover{background:transparent}
 .danger{color:var(--bad)}.sm{padding:4px 9px;font-size:13px}
 input,select,textarea{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-color:var(--ac)}
@@ -45,7 +46,12 @@ th[data-s]{cursor:pointer}tr:last-child td{border:0}tbody tr.row{cursor:pointer}
 #toast.show{transform:translate(-50%,0)}#toast.bad{background:var(--bad);color:#fff}
 .auth{margin:10vh auto;width:100%;max-width:400px}.auth .card{padding:26px}.auth .f{grid-template-columns:1fr}
 .tabs{display:flex;gap:6px;margin-bottom:14px}.tabs a{flex:1;text-align:center;padding:8px;border-radius:8px;cursor:pointer;color:var(--mut)}.tabs a.on{background:var(--ac2);color:var(--ac);font-weight:600}
-@media(max-width:760px){aside{display:none}main{padding:18px}.f{grid-template-columns:1fr}}
+.steps{display:grid;gap:12px;max-width:720px}
+.step{display:flex;align-items:center;gap:16px}
+.step>div{flex:1}.step .sub{margin:2px 0 0}
+.num{width:32px;height:32px;border-radius:50%;background:var(--ac2);color:var(--ac);display:grid;place-items:center;font-weight:700;flex:none}
+.step.off{opacity:.55}
+@media(max-width:760px){aside{display:none}main{padding:18px}.f{grid-template-columns:1fr}.step{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -106,6 +112,7 @@ function shell(){
   $('#out').onclick=logout;$('#au').onclick=addUser;
 }
 const render=()=>run(()=>({dash,clients,fin,notes})[S.view]());
+function go(v){S.view=v;shell();render()}
 function boot(){const j=jwt();if(!S.t||!j||j.exp*1000<Date.now()){S.t=null;localStorage.removeItem('t');return authScreen()}shell();render()}
 
 function addUser(){
@@ -118,8 +125,26 @@ function addUser(){
 }
 
 /* ---------- dashboard ---------- */
+function onboarding(){
+  $('#main').innerHTML=`<h1>Добро пожаловать в iRemember 👋</h1><p class="sub">Пара шагов, чтобы начать работу</p>
+  <div class="steps">
+    <div class="card step"><span class="num">1</span>
+      <div><b>Добавьте первого клиента</b><p class="sub">Клиенты — основа системы: к ним привязываются заметки и финансы.</p></div>
+      <button class="btn" id="s1">Добавить клиента</button></div>
+    <div class="card step off"><span class="num">2</span>
+      <div><b>Запишите первую операцию</b><p class="sub">Доход или расход по клиенту появится в статистике.</p></div>
+      <button class="ghost" disabled>Сначала клиент</button></div>
+    <div class="card step"><span class="num">3</span>
+      <div><b>Пригласите сотрудника</b><p class="sub">Он получит доступ к клиентам вашей компании.</p></div>
+      <button class="ghost" id="s3">+ Сотрудник</button></div>
+  </div>`;
+  $('#s1').onclick=()=>{go('clients');newClient()};
+  $('#s3').onclick=addUser;
+}
+
 async function dash(){
   const s=await api('/finance/stats'),l=s.lastTransaction;
+  if(s.clientCount===0)return onboarding();
   $('#main').innerHTML=`<h1>Обзор</h1><p class="sub">Финансы и клиенты вашей компании</p>
   <div class="grid">${[['Баланс',money(s.totalBalance)],['Доходы',money(s.totalIncome)],['Расходы',money(s.totalExpense)],['Клиентов',s.clientCount],['Операций',s.transactionCount],['Средняя операция',money(s.averageTransactionAmount)]]
    .map(([a,b])=>`<div class="card stat"><small>${a}</small><b>${b}</b></div>`).join('')}</div>
@@ -163,9 +188,14 @@ async function clientCard(c){
    <h2>Финансы</h2><div id="cfin" class="sub">Загрузка…</div>
    <h2>Заметки</h2><div id="cn"></div><textarea id="nt" rows="3" placeholder="Ваша заметка (одна на клиента)"></textarea><div class="acts"><button class="ghost danger" id="nd" style="display:none">Удалить</button><button class="btn" id="ns">Сохранить заметку</button></div>`);
   $('#cf').onsubmit=e=>{e.preventDefault();run(async()=>{await api('/clients/'+c.id,{m:'PUT',b:fd(e.target)});closeM();toast('Сохранено');render()})};
-  $('#del').onclick=()=>confirm('Удалить клиента?')&&run(async()=>{await api('/clients/'+c.id,{m:'DELETE'});closeM();toast('Удалён');render()});
+  let txCount=null;
+$('#del').onclick=()=>{
+  if(txCount>0)return toast(`Сначала удалите все операции клиента (${txCount} шт.) в разделе «Финансы»`,1);
+  confirm('Удалить клиента?')&&run(async()=>{await api('/clients/'+c.id,{m:'DELETE'});closeM();toast('Удалён');render()});
+};
   run(async()=>{
     const [s,t]=await Promise.all([api(`/finance/${c.id}/summary`),api(`/finance/${c.id}?size=5&sortBy=id&direction=desc`)]);
+    txCount=s.transactionCount;
     $('#cfin').className='';$('#cfin').innerHTML=`<div class="grid"><div class="card stat"><small>Баланс</small><b>${money(s.balance)}</b></div><div class="card stat"><small>Доход / Расход</small><b style="font-size:16px">${money(s.totalIncome)} / ${money(s.totalExpense)}</b></div></div>
      <div style="margin:10px 0">${t.content.map(x=>`<div>${dt(x.createdAt)} · <span class="${x.type=='INCOME'?'inc':'exp'}">${money(x.amount)}</span> · ${TS[x.status]} · ${esc(x.description)}</div>`).join('')}</div><button class="ghost sm" id="at">+ Операция</button>`;
     $('#at').onclick=()=>txModal(c.id);

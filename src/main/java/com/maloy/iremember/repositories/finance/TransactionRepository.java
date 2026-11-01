@@ -44,7 +44,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("type") TransactionType type
     );
 
-    int countByClientIdAndCompanyId(Long clientId, Long companyId);
+    int countByClientId(Long clientId);
     int countByCompanyId(Long companyId);
 
     Optional<Transaction> findFirstByClientIdAndCompanyIdOrderByCreatedAtDescIdDesc(
@@ -62,4 +62,5 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     WHERE t.company.id = :companyId
     """)
     BigDecimal getAverageTransactionAmount(@Param("companyId") Long companyId);
+
 }

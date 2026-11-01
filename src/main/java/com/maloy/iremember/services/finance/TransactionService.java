@@ -165,9 +165,8 @@ public class TransactionService {
                 );
 
         int transactionCount =
-                transactionRepository.countByClientIdAndCompanyId(
-                        clientId,
-                        companyId
+                transactionRepository.countByClientId(
+                        clientId
                 );
 
         BigDecimal balance = totalIncome.subtract(totalExpense);
@@ -188,16 +187,20 @@ public class TransactionService {
         Long companyId = currentUser.getUser().getCompany().getId();
 
         Transaction transaction = transactionRepository.findFirstByCompanyIdOrderByCreatedAtDescIdDesc(companyId)
-                .orElseThrow(() -> new TransactionNotFoundException("Company don`t have any transaction"));
+                .orElse(null);
 
-        LastTransaction lastTransaction = new LastTransaction(
-                transaction.getId(),
-                transaction.getClient().getId(),
-                transaction.getAmount(),
-                transaction.getType(),
-                transaction.getStatus(),
-                transaction.getCreatedAt()
-        );
+        LastTransaction lastTransaction = null;
+
+        if(transaction !=null){
+            lastTransaction = new LastTransaction(
+                    transaction.getId(),
+                    transaction.getClient().getId(),
+                    transaction.getAmount(),
+                    transaction.getType(),
+                    transaction.getStatus(),
+                    transaction.getCreatedAt()
+            );
+        }
 
         BigDecimal totalIncome =
                 transactionRepository.getTotalAmountByCompanyIdAndType(
