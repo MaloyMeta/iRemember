@@ -80,6 +80,10 @@ public class ClientService {
         if(request.managerEmail() !=null){
             User user = userRepository.findByEmail(request.managerEmail())
                     .orElseThrow(()-> new UserNotFoundException("User with email: "+ request.managerEmail() + " not found"));
+
+            if(!user.getCompany().getId().equals(company.getId())){
+                throw new UserNotFoundException("User with email: "+ request.managerEmail() + " not found");
+            }
             client.setLinkedManager(user);
         }
 
