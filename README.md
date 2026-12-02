@@ -1,458 +1,200 @@
 # iRemember
 
-### CRM system for managing companies, employees, clients and business operations.
+Multi-tenant CRM backend built with Java 17 and Spring Boot. Companies manage their clients, client notes and financial transactions; every request is scoped to the company of the authenticated user.
 
-**iRemember** is a backend-focused CRM application built with **Java and Spring Boot**.
+## Features
 
-The system is designed around a company-oriented architecture where users manage clients, communication, financial operations and other business processes within their company.
+- Company registration with an admin account; admins create employee accounts
+- JWT authentication (stateless)
+- Clients: CRUD, status tracking, assignment to a manager, pagination and sorting
+- Client notes: one note per user per client
+- Finance: income and expense transactions per client, company and client summaries (balance, totals, average, last transaction)
+- Role-based access: a client can be modified by its manager or by a company admin
+- Minimal web UI for manual testing, served at `/`
 
-The project focuses on building a realistic, maintainable backend rather than a simple CRUD application.
+## Tech stack
 
----
+| Area | Technology |
+|---|---|
+| Language | Java 17 |
+| Framework | Spring Boot 4.1 (Web MVC, Data JPA, Security, Validation) |
+| Database | PostgreSQL 16, Flyway migrations |
+| Auth | JWT (jjwt 0.13) |
+| Build | Maven (wrapper included) |
+| Local infrastructure | Docker Compose |
+| Testing | JUnit 5, Mockito |
 
-## 🧩 Core Concept
+## Getting started
 
-The main domain structure is based on the relationship between companies, users and clients:
+### Prerequisites
 
-```text
-Company
-   │
-   ├── Users
-   │
-   └── Clients
-          │
-          ├── Comments
-          ├── Tags
-          ├── Transactions
-          └── Delivery information
+- JDK 17 or newer
+- Docker with Docker Compose
+
+### 1. Configure environment variables
+
+Copy the example file and fill in the values:
+
+```bash
+cp .env.example .env
 ```
 
-Each company operates within its own isolated data scope.
+| Variable | Description |
+|---|---|
+| `POSTGRES_DB` | Database name |
+| `POSTGRES_USER` | Database user |
+| `POSTGRES_PASSWORD` | Database password |
+| `JWT_SECRET` | Base64-encoded key of at least 32 bytes (256 bits) |
 
-Users interact with the system according to their roles and permissions.
+Generate a JWT secret:
 
----
-
-# 🔐 Security
-
-Security is implemented using **Spring Security**.
-
-The application uses authenticated users as the source of authorization context.
-
-Company ownership is taken from the currently authenticated user instead of being provided by the client.
-
-For example, financial and client operations use the authenticated user's company when accessing data:
-
-```text
-Authenticated User
-        │
-        ↓
-     Company
-        │
-        ↓
-  Company-owned data
+```bash
+openssl rand -base64 32
 ```
 
-This prevents users from simply providing another company's ID to access its data.
+`.env` is read by Docker Compose. The application reads the same variables from the process environment, so they must also be set for the run configuration (for example, in IntelliJ IDEA: Run Configuration > Environment variables).
 
-Authorization is additionally applied to client operations according to the user's role and relationship with the client.
-
----
-
-# 👥 Client Management
-
-Clients are one of the main entities of the system.
-
-The application supports operations such as:
-
-- creating clients;
-- updating clients;
-- deleting clients;
-- retrieving clients;
-- assigning clients to users;
-- managing client status;
-- managing client comments;
-- working with client tags;
-- pagination;
-- sorting;
-- permission-based access.
-
-Client access is always considered in the context of the user's company.
-
----
-
-# 💬 Client Information
-
-The CRM stores information related to individual clients instead of keeping business context separated across different systems.
-
-A client can contain related:
-
-- comments;
-- tags;
-- financial transactions;
-- assigned users;
-- delivery information;
-- business history.
-
-This allows different CRM modules to operate around the same client entity.
-
----
-
-# 💰 Finance
-
-The finance module is responsible for tracking financial transactions associated with clients and companies.
-
-Each transaction contains information about:
-
-- amount;
-- transaction type;
-- transaction status;
-- description;
-- creation date;
-- update date;
-- client;
-- company;
-- user who created the transaction.
-
-### Transaction types
-
-```text
-INCOME
-EXPENSE
-```
-
-### Transaction operations
-
-The API supports:
-
-- creating transactions;
-- updating transactions;
-- deleting transactions;
-- retrieving company transactions;
-- retrieving client transactions;
-- retrieving a specific transaction;
-- pagination;
-- sorting.
-
----
-
-## 📊 Financial Statistics
-
-The finance module also provides aggregated information for both clients and companies.
-
-### Client summary
-
-A client financial summary contains:
-
-```text
-Client
-├── Balance
-├── Total Income
-├── Total Expense
-├── Transaction Count
-└── Last Transaction
-```
-
-### Company summary
-
-A company financial summary contains:
-
-```text
-Company
-├── Total Balance
-├── Total Income
-├── Total Expense
-├── Transaction Count
-├── Client Count
-├── Average Transaction Amount
-└── Last Transaction
-```
-
-Aggregated financial values are calculated directly through database queries instead of loading all transactions into application memory.
-
-Financial queries are scoped by company to maintain data isolation.
-
----
-
-# 🚚 Delivery
-
-The CRM is designed to keep delivery information associated with the client.
-
-The intended workflow is:
-
-```text
-Client
-   │
-   └── Delivery
-         │
-         └── Tracking Number
-                │
-                ↓
-          Delivery Service
-                │
-                ↓
-          Delivery Status
-```
-
-This allows employees to access customer and delivery information from the same CRM context.
-
----
-
-# 🏗️ Architecture
-
-The application follows a layered architecture:
-
-```text
-                    REST API
-                       │
-                       ↓
-                 Controllers
-                       │
-                       ↓
-                    Services
-                       │
-                       ↓
-                  Repositories
-                       │
-                       ↓
-                   PostgreSQL
-```
-
-The project separates:
-
-- controllers;
-- services;
-- repositories;
-- entities;
-- DTOs;
-- security;
-- exceptions;
-- database migrations;
-- utility components.
-
-Business logic is kept inside the service layer, while repositories are responsible for persistence and database queries.
-
----
-
-# 🗄️ Database
-
-The application uses **PostgreSQL** as its relational database.
-
-Database schema changes are managed through **Flyway** migrations.
-
-The project uses **JPA / Hibernate** for persistence.
-
-The database contains relationships between the main business entities and uses foreign keys to maintain referential integrity.
-
-Financial queries also use database indexes for frequently accessed company and client transaction data.
-
----
-
-# 📦 DTO Architecture
-
-The API does not expose JPA entities directly.
-
-Dedicated DTOs are used for API requests and responses.
-
-For example:
-
-```text
-TransactionRequest
-TransactionResponse
-
-ClientFinanceSummaryResponse
-CompanyFinanceSummaryResponse
-LastTransaction
-```
-
-This keeps the REST API independent from the internal persistence model and allows response structures to be designed specifically for frontend requirements.
-
----
-
-# 📄 Pagination & Sorting
-
-Collection endpoints support pagination and sorting through Spring Data's `Pageable`.
-
-Example:
-
-```text
-GET /api/finance?page=0&size=20&sortBy=createdAt&direction=desc
-```
-
-This allows the frontend to request only the required portion of large datasets.
-
----
-
-# 🔎 API Structure
-
-The REST API is organized around domain resources.
-
-Examples:
-
-```text
-/api/clients
-/api/finance
-/api/finance/{clientId}
-/api/finance/{clientId}/transaction/{transactionId}
-```
-
-Financial summary endpoints provide aggregated information for company and client dashboards.
-
-Example:
-
-```text
-GET /api/finance/summary
-GET /api/finance/{clientId}/summary
-```
-
----
-
-# 🛠️ Technology Stack
-
-### Backend
-
-- Java
-- Spring Boot
-- Spring MVC
-- Spring Data JPA
-- Hibernate
-- Spring Security
-- JWT
-- Lombok
-- Jakarta Validation
-
-### Database
-
-- PostgreSQL
-- Flyway
-
-### Infrastructure
-
-- Docker
-- Docker Compose
-
-### Build & Development
-
-- Maven
-- IntelliJ IDEA
-- Git
-- GitHub
-
----
-
-# 📂 Project Structure
-
-```text
-src/
-└── main/
-    ├── java/
-    │   └── com.maloy.iremember/
-    │       ├── config/
-    │       ├── controllers/
-    │       ├── dto/
-    │       ├── entity/
-    │       ├── enums/
-    │       ├── exceptions/
-    │       ├── repositories/
-    │       ├── security/
-    │       ├── services/
-    │       └── ...
-    │
-    └── resources/
-        ├── db/
-        │   └── migration/
-        └── application.properties
-```
-
----
-
-# 🐳 Docker
-
-PostgreSQL is configured to run in Docker for local development.
-
-Start the database with:
+### 2. Start the database
 
 ```bash
 docker compose up -d
 ```
 
-Check running containers:
+PostgreSQL is exposed on `localhost:5433`.
 
-```bash
-docker ps
-```
-
----
-
-# 🚀 Getting Started
-
-## Requirements
-
-- Java 17+
-- Maven
-- Docker
-- Docker Compose
-- Git
-
-## Clone
-
-```bash
-git clone https://github.com/MaloyMeta/iRemember.git
-cd iRemember
-```
-
-## Start PostgreSQL
-
-```bash
-docker compose up -d
-```
-
-## Run the application
-
-Windows:
-
-```cmd
-mvnw.cmd spring-boot:run
-```
-
-Linux / macOS:
+### 3. Run the application
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-Flyway migrations are applied automatically when the application starts.
+On Windows use `mvnw.cmd spring-boot:run`. Flyway applies migrations on startup. The API is available at `http://localhost:8080`.
 
----
+## Usage
 
-# 🧠 Engineering Approach
+All endpoints except registration and login require the header:
 
-The project is developed with an emphasis on real-world backend engineering practices.
+```
+Authorization: Bearer <token>
+```
 
-The main focus is on:
+Register a company (creates the company and its admin, returns a token):
 
-- clean separation of responsibilities;
-- secure access to company data;
-- relational database design;
-- transaction management;
-- DTO-based API design;
-- validation;
-- exception handling;
-- database migrations;
-- efficient database queries;
-- pagination;
-- authorization;
-- maintainable service architecture.
+```bash
+curl -X POST http://localhost:8080/api/auth/register-company \
+  -H "Content-Type: application/json" \
+  -d '{"companyName":"Acme","companyEmail":"admin@acme.com","username":"admin","firstName":"John","lastName":"Doe","password":"secret123"}'
+```
 
-The system is intentionally being built as a realistic CRM backend rather than a minimal demonstration project.
+Create a client:
 
----
+```bash
+curl -X POST http://localhost:8080/api/clients \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"client@mail.com","firstName":"Anna","lastName":"Smith","phone":"+380000000000"}'
+```
 
-# 👨‍💻 Author
+## API overview
 
-**Maloy**
+### Auth
 
-Java Developer focused on backend development with Spring Boot.
+| Method | Path | Access | Description |
+|---|---|---|---|
+| POST | `/api/auth/register-company` | public | Register a company and its admin |
+| POST | `/api/auth/login` | public | Log in, returns a JWT |
+| POST | `/api/auth/register-user` | admin | Create an employee in the admin's company |
 
-GitHub:  
-https://github.com/MaloyMeta
+### Clients
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/clients` | List company clients (paginated) |
+| GET | `/api/clients/{id}` | Get a client |
+| POST | `/api/clients` | Create a client; the current user becomes its manager |
+| PUT | `/api/clients/{id}` | Partial update; `managerEmail` reassigns the manager |
+| DELETE | `/api/clients/{id}` | Delete a client without transactions |
+
+### Client notes
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/clients/{clientId}/notes` | All notes for a client |
+| POST | `/api/clients/{clientId}/notes` | Create the current user's note |
+| PUT | `/api/clients/{clientId}/notes` | Update the current user's note |
+| DELETE | `/api/clients/{clientId}/notes/{noteId}` | Delete a note (author or admin) |
+| GET | `/api/notes/my` | All notes of the current user |
+
+### Finance
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/finance` | Company transactions (paginated) |
+| GET | `/api/finance/{clientId}` | Client transactions (paginated) |
+| POST | `/api/finance/{clientId}` | Create a transaction |
+| PUT | `/api/finance/{clientId}/transaction/{transactionId}` | Update a transaction |
+| DELETE | `/api/finance/{clientId}/transaction/{transactionId}` | Delete a transaction |
+| GET | `/api/finance/summary` | Company summary |
+| GET | `/api/finance/{clientId}/summary` | Client summary |
+
+### Pagination and sorting
+
+List endpoints accept `page` (default `0`), `size` (default `20`), `sortBy` (default `id`) and `direction` (`asc` or `desc`):
+
+```
+GET /api/clients?page=0&size=20&sortBy=lastName&direction=asc
+```
+
+## How it works
+
+### Multi-tenancy
+
+Each user belongs to exactly one company. The company is taken from the authenticated user, never from the request, and every repository query is scoped by it. A client, note or transaction of another company is reported as not found.
+
+### Roles and permissions
+
+| Role | Permissions |
+|---|---|
+| `ADMIN` | Full access to all company data; creates employees |
+| `EMPLOYEE` | Reads company data; modifies only clients where they are the manager |
+
+### Data model
+
+```
+companies 1 ── * app_users
+companies 1 ── * clients * ── 1 app_users (manager)
+clients   1 ── * client_note * ── 1 app_users (author)
+clients   1 ── * transactions * ── 1 app_users (creator)
+```
+
+Schema changes are managed by Flyway migrations in `src/main/resources/db/migration`. Hibernate runs with `ddl-auto=validate`.
+
+## Project structure
+
+```
+src/main/java/com/maloy/iremember
+├── controllers     REST controllers
+├── services        business logic and permission checks
+├── repositories    Spring Data JPA repositories
+├── entity          JPA entities
+├── dto             request and response records
+├── enums           statuses, transaction types, roles
+├── exceptions      domain exceptions and global handler
+└── security        Spring Security configuration and JWT
+```
+
+## Testing
+
+```bash
+./mvnw test
+```
+
+Unit tests use JUnit 5 and Mockito and need no database. `IRememberApplicationTests` starts the full application context and requires the database to be running.
+
+## Roadmap
+
+- Consistent error responses (404, 403, 400) for all domain exceptions
+- Request validation with `@Valid`
+- Integration tests with Testcontainers
+- OpenAPI documentation
+- Client tags and delivery tracking
