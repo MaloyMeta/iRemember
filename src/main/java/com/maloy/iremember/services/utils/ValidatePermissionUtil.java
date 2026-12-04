@@ -3,7 +3,7 @@ package com.maloy.iremember.services.utils;
 import com.maloy.iremember.entity.client.Client;
 import com.maloy.iremember.entity.user.User;
 import com.maloy.iremember.enums.user.UserRole;
-import com.maloy.iremember.exceptions.user.PermissionDeniedException;
+import com.maloy.iremember.exceptions.common.PermissionDeniedException;
 import org.springframework.stereotype.Component;
 
 @Component

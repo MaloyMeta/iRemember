@@ -1,6 +1,8 @@
 package com.maloy.iremember.exceptions.finance;
 
-public class ClientHasTransactionsException extends RuntimeException {
+import com.maloy.iremember.exceptions.common.ConflictException;
+
+public class ClientHasTransactionsException extends ConflictException {
     public ClientHasTransactionsException(String message) {
         super(message);
     }

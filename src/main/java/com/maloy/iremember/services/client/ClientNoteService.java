@@ -9,7 +9,7 @@ import com.maloy.iremember.enums.user.UserRole;
 import com.maloy.iremember.exceptions.client.ClientNotFoundException;
 import com.maloy.iremember.exceptions.client.ClientNoteAlreadyExistsException;
 import com.maloy.iremember.exceptions.client.ClientNoteNotFoundException;
-import com.maloy.iremember.exceptions.user.PermissionDeniedException;
+import com.maloy.iremember.exceptions.common.PermissionDeniedException;
 import com.maloy.iremember.repositories.client.ClientNoteRepository;
 import com.maloy.iremember.repositories.client.ClientRepository;
 import com.maloy.iremember.repositories.user.UserRepository;

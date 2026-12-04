@@ -7,6 +7,8 @@ import com.maloy.iremember.dto.auth.registerUserRequest;
 import com.maloy.iremember.entity.user.Company;
 import com.maloy.iremember.entity.user.User;
 import com.maloy.iremember.enums.user.UserRole;
+import com.maloy.iremember.exceptions.user.CompanyAlreadyExistsException;
+import com.maloy.iremember.exceptions.user.EmailAlreadyExistsException;
 import com.maloy.iremember.repositories.user.CompanyRepository;
 import com.maloy.iremember.repositories.user.UserRepository;
 import com.maloy.iremember.security.CustomUserDetails;
@@ -37,10 +39,10 @@ public class AuthController {
     public ResponseEntity<AuthenticationResponse> registerCompany(@RequestBody registerCompanyRequest request) {
 
         if (companyRepository.existsByCompanyName(request.companyName())) {
-            throw new IllegalArgumentException("Компания с таким названием уже существует");
+            throw new CompanyAlreadyExistsException("Компания с таким названием уже существует");
         }
         if (userRepository.existsByEmail(request.companyEmail())) {
-            throw new IllegalArgumentException("Пользователь с таким email уже существует");
+            throw new EmailAlreadyExistsException("Пользователь с таким email уже существует");
         }
 
         Company company = new Company();
@@ -70,7 +72,7 @@ public class AuthController {
         Company company = currentAdmin.getUser().getCompany();
 
         if (userRepository.existsByEmail(request.email())) {
-            throw new IllegalArgumentException("Пользователь с таким email уже существует");
+            throw new EmailAlreadyExistsException("Пользователь с таким email уже существует");
         }
 
         User user = new User();

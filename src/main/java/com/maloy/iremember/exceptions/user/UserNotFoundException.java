@@ -1,6 +1,8 @@
 package com.maloy.iremember.exceptions.user;
 
-public class UserNotFoundException extends RuntimeException {
+import com.maloy.iremember.exceptions.common.NotFoundException;
+
+public class UserNotFoundException extends NotFoundException {
     public UserNotFoundException(String message) {
         super(message);
     }

@@ -1,6 +1,8 @@
 package com.maloy.iremember.exceptions.client;
 
-public class ClientNoteAlreadyExistsException extends RuntimeException {
+import com.maloy.iremember.exceptions.common.ConflictException;
+
+public class ClientNoteAlreadyExistsException extends ConflictException {
     public ClientNoteAlreadyExistsException(String message) {
         super(message);
     }
