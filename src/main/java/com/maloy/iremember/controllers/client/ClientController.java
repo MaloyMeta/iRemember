@@ -7,6 +7,7 @@ import com.maloy.iremember.entity.user.Company;
 import com.maloy.iremember.entity.user.User;
 import com.maloy.iremember.security.CustomUserDetails;
 import com.maloy.iremember.services.client.ClientService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -51,7 +52,7 @@ public class ClientController {
 
     @PostMapping
     public ResponseEntity<ClientResponse> createClient(
-            @RequestBody ClientRequest client,
+            @Valid  @RequestBody ClientRequest client,
             @AuthenticationPrincipal CustomUserDetails currentUser
     ) {
         Company company = currentUser.getUser().getCompany();
@@ -62,7 +63,7 @@ public class ClientController {
     @PutMapping("/{id}")
     public ResponseEntity<ClientResponse> updateClient(
             @PathVariable Long id,
-            @RequestBody ClientUpdateRequest client,
+            @Valid @RequestBody ClientUpdateRequest client,
             @AuthenticationPrincipal CustomUserDetails currentUser
     ) {
         Company company = currentUser.getUser().getCompany();

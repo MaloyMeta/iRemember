@@ -79,7 +79,7 @@ public class TransactionService {
     public TransactionResponse updateTransaction(CustomUserDetails currentUser,
                                                  Long clientId,
                                                  Long transactionId,
-                                                 TransactionRequest req){
+                                                 TransactionUpdateRequest req){
 
         Client client = clientRepository.findByIdAndCompany(clientId,currentUser.getUser().getCompany())
                 .orElseThrow(()-> new ClientNotFoundException("Client with id: " + clientId + "not found"));

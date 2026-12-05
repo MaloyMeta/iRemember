@@ -31,6 +31,7 @@ public class User {
     private Long id;
 
     @NotBlank
+    @Size(min = 3, max = 100)
     private String username;
 
     @Email
@@ -45,7 +46,6 @@ public class User {
     @NotBlank
     private String lastName;
 
-    @Size(min = 2, max = 100)
     @NotBlank
     private String password;
 

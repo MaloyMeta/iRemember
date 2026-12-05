@@ -1,11 +1,9 @@
 package com.maloy.iremember.controllers.finance;
 
-import com.maloy.iremember.dto.finance.ClientFinanceSummaryResponse;
-import com.maloy.iremember.dto.finance.CompanyFinanceSummaryResponse;
-import com.maloy.iremember.dto.finance.TransactionRequest;
-import com.maloy.iremember.dto.finance.TransactionResponse;
+import com.maloy.iremember.dto.finance.*;
 import com.maloy.iremember.security.CustomUserDetails;
 import com.maloy.iremember.services.finance.TransactionService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -60,7 +58,7 @@ public class FinanceController {
     public ResponseEntity<TransactionResponse> createTransaction(
             @AuthenticationPrincipal CustomUserDetails currentUser,
             @PathVariable Long clientId,
-            @RequestBody TransactionRequest req
+            @Valid  @RequestBody TransactionRequest req
     ){
         return ResponseEntity.ok(transactionService.createTransaction(currentUser,clientId,req));
     }
@@ -70,7 +68,7 @@ public class FinanceController {
             @AuthenticationPrincipal CustomUserDetails currentUser,
             @PathVariable Long clientId,
             @PathVariable Long transactionId,
-            @RequestBody TransactionRequest req
+            @Valid @RequestBody TransactionUpdateRequest req
     ){
         return ResponseEntity.ok(transactionService.updateTransaction(currentUser,clientId,transactionId,req));
     }

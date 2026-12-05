@@ -13,6 +13,7 @@ import com.maloy.iremember.repositories.user.CompanyRepository;
 import com.maloy.iremember.repositories.user.UserRepository;
 import com.maloy.iremember.security.CustomUserDetails;
 import com.maloy.iremember.security.jwt.JwtService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -36,7 +37,7 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
 
     @PostMapping("/register-company")
-    public ResponseEntity<AuthenticationResponse> registerCompany(@RequestBody registerCompanyRequest request) {
+    public ResponseEntity<AuthenticationResponse> registerCompany(@Valid @RequestBody registerCompanyRequest request) {
 
         if (companyRepository.existsByCompanyName(request.companyName())) {
             throw new CompanyAlreadyExistsException("Компания с таким названием уже существует");
@@ -65,7 +66,7 @@ public class AuthController {
     }
 
     @PostMapping("/register-user")
-    public ResponseEntity<AuthenticationResponse> registerUser(@RequestBody registerUserRequest request) {
+    public ResponseEntity<AuthenticationResponse> registerUser(@Valid @RequestBody registerUserRequest request) {
 
         CustomUserDetails currentAdmin = (CustomUserDetails) SecurityContextHolder
                 .getContext().getAuthentication().getPrincipal();
@@ -90,7 +91,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthenticationResponse> login(@RequestBody LoginUserRequest request) {
+    public ResponseEntity<AuthenticationResponse> login(@Valid @RequestBody LoginUserRequest request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.email(), request.password())
         );
