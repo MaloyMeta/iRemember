@@ -72,7 +72,7 @@ function toast(m,bad){const e=$('#toast');e.textContent=m;e.className='show'+(ba
 async function api(p,{m='GET',b,noauth}={}){
   const r=await fetch('/api'+p,{method:m,headers:{...(b?{'Content-Type':'application/json'}:{}),...(S.t&&!noauth?{Authorization:'Bearer '+S.t}:{})},body:b?JSON.stringify(b):undefined});
   if(r.status===401){logout();throw Error('Сессия истекла, войдите снова')}
-  if(!r.ok){let msg=r.status===403?'Нет доступа (или истёк токен)':'Ошибка '+r.status;try{const j=await r.json();if(j.message)msg=j.message}catch{}throw Error(msg)}
+  if(!r.ok){let msg=r.status===403?'Нет доступа (или истёк токен)':'Ошибка '+r.status;try{const j=await r.json();if(j.errors)msg=Object.values(j.errors).flat().join('; ');else if(j.message)msg=j.message}catch{}throw Error(msg)}
   return r.status===204?null:r.json();
 }
 const run=async f=>{try{await f()}catch(e){toast(e.message,1)}};
