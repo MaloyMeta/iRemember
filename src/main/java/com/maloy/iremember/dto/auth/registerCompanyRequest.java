@@ -20,6 +20,6 @@ public record registerCompanyRequest(
         @Size(min = 2, max = 100, message = "Last name must be {min}-{max} characters") String lastName,
 
         @NotBlank(message = "Password is required")
-        @Size(min = 8, max = 100, message = "At least 8 characters required") String password
+        @Size(min = 8, max = 72, message = "Password must be {min}-{max} characters") String password
 ) {
 }

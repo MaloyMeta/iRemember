@@ -2,11 +2,10 @@ package com.maloy.iremember.security;
 
 import com.maloy.iremember.controllers.auth.AuthController;
 import com.maloy.iremember.controllers.client.ClientController;
-import com.maloy.iremember.repositories.user.CompanyRepository;
-import com.maloy.iremember.repositories.user.UserRepository;
 import com.maloy.iremember.security.jwt.JwtAuthenticationFilter;
 import com.maloy.iremember.security.jwt.JwtService;
 import com.maloy.iremember.services.client.ClientService;
+import com.maloy.iremember.services.user.UserService;
 import io.jsonwebtoken.MalformedJwtException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,8 +40,8 @@ public class SecurityTest {
     @MockitoBean
     private CustomUserDetailsService userDetailsService;
 
-    @MockitoBean private UserRepository userRepository;
-    @MockitoBean private CompanyRepository companyRepository;
+    @MockitoBean
+    private UserService userService;
     @MockitoBean private AuthenticationManager authenticationManager;
 
     @Test
