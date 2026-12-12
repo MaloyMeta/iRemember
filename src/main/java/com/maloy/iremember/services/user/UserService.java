@@ -1,7 +1,7 @@
 package com.maloy.iremember.services.user;
 
-import com.maloy.iremember.dto.auth.registerCompanyRequest;
-import com.maloy.iremember.dto.auth.registerUserRequest;
+import com.maloy.iremember.dto.auth.RegisterCompanyRequest;
+import com.maloy.iremember.dto.auth.RegisterUserRequest;
 import com.maloy.iremember.entity.user.Company;
 import com.maloy.iremember.entity.user.User;
 import com.maloy.iremember.enums.user.UserRole;
@@ -23,20 +23,22 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public User registerCompany(registerCompanyRequest request){
-        if (companyRepository.existsByCompanyName(request.companyName())) {
-            throw new CompanyAlreadyExistsException("Компания с таким названием уже существует");
+    public User registerCompany(RegisterCompanyRequest request){
+        if(companyRepository.existsByCompanyName(request.company().companyName())){
+            throw new CompanyAlreadyExistsException("Company with this name already exists");
         }
-
+        if(companyRepository.existsByCompanyEmail(request.company().companyEmail())){
+            throw new CompanyAlreadyExistsException("Company with this email already exists");
+        }
         Company company = new Company();
-        company.setCompanyName(request.companyName());
-        company.setCompanyEmail(request.companyEmail());
+        company.setCompanyName(request.company().companyName());
+        company.setCompanyEmail(request.company().companyEmail());
         companyRepository.save(company);
-        return registerAdmin(request,company);
+        return registerAdmin(request.admin(),company);
     }
 
-    @Transactional
-    public User registerUser(registerUserRequest request, Company company){
+
+    private User createUser(RegisterUserRequest request,Company company, UserRole role){
         verifyUserEmail(request.email());
         User user = new User();
         user.setUsername(request.username());
@@ -44,29 +46,24 @@ public class UserService {
         user.setFirstName(request.firstName());
         user.setLastName(request.lastName());
         user.setPassword(passwordEncoder.encode(request.password()));
-        user.setRole(UserRole.EMPLOYEE);
+        user.setRole(role);
         user.setCompany(company);
         userRepository.save(user);
         return user;
     }
 
-    private User registerAdmin(registerCompanyRequest request, Company company){
-        verifyUserEmail(request.companyEmail());
-        User admin = new User();
-        admin.setUsername(request.username());
-        admin.setEmail(request.companyEmail());
-        admin.setFirstName(request.firstName());
-        admin.setLastName(request.lastName());
-        admin.setPassword(passwordEncoder.encode(request.password()));
-        admin.setRole(UserRole.ADMIN);
-        admin.setCompany(company);
-        userRepository.save(admin);
-        return admin;
+    @Transactional
+    public User registerUser(RegisterUserRequest request, Company company){
+        return createUser(request,company,UserRole.EMPLOYEE);
+    }
+
+    private User registerAdmin(RegisterUserRequest request, Company company){
+        return createUser(request,company,UserRole.ADMIN);
     }
 
     private void verifyUserEmail(String email){
         if (userRepository.existsByEmail(email)) {
-            throw new EmailAlreadyExistsException("Пользователь с таким email уже существует");
+            throw new EmailAlreadyExistsException("User with this email already exists");
         }
     }
 }

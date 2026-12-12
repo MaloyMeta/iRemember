@@ -2,11 +2,11 @@ package com.maloy.iremember.enums.client;
 
 public enum ClientStatus {
     NEW,
-    LEAD,           // потенциальный клиент, ещё не подтверждён
-    NEGOTIATION,    // идут переговоры/обсуждение условий
-    ACTIVE,         // активный клиент, работа ведётся
-    ON_HOLD,        // временная пауза (например, ждём оплату/решение)
-    COMPLETED,      // проект/сотрудничество завершено успешно
-    CANCELLED,      // отменено (клиент отказался или сорвалась сделка)
-    ARCHIVED        // архивный клиент — старое сотрудничество, не активен
+    LEAD,           // potential client, not confirmed yet
+    NEGOTIATION,    // terms are being negotiated
+    ACTIVE,         // active client, work in progress
+    ON_HOLD,        // temporarily paused (e.g. waiting for payment or a decision)
+    COMPLETED,      // project completed successfully
+    CANCELLED,      // cancelled (client declined or the deal fell through)
+    ARCHIVED        // archived client, no longer active
 }

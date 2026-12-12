@@ -94,7 +94,7 @@ public class ClientService {
     @Transactional
     public void deleteClient(Company company ,Long clientId, User currentUser) {
         Client client = clientRepository.findByIdAndCompany(clientId, company)
-                .orElseThrow(() -> new ClientNotFoundException("Клиент с id " + clientId + " не найден"));
+                .orElseThrow(() -> new ClientNotFoundException("Client with id " + clientId + " not found"));
 
         int count = transactionRepository.countByClientId(client.getId());
         if (count > 0){

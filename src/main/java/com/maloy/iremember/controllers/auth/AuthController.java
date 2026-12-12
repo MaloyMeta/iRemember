@@ -2,8 +2,8 @@ package com.maloy.iremember.controllers.auth;
 
 import com.maloy.iremember.dto.auth.AuthenticationResponse;
 import com.maloy.iremember.dto.auth.LoginUserRequest;
-import com.maloy.iremember.dto.auth.registerCompanyRequest;
-import com.maloy.iremember.dto.auth.registerUserRequest;
+import com.maloy.iremember.dto.auth.RegisterCompanyRequest;
+import com.maloy.iremember.dto.auth.RegisterUserRequest;
 import com.maloy.iremember.entity.user.Company;
 import com.maloy.iremember.entity.user.User;
 import com.maloy.iremember.security.CustomUserDetails;
@@ -31,7 +31,7 @@ public class AuthController {
     private final UserService userService;
 
     @PostMapping("/register-company")
-    public ResponseEntity<AuthenticationResponse> registerCompany(@Valid @RequestBody registerCompanyRequest request) {
+    public ResponseEntity<AuthenticationResponse> registerCompany(@Valid @RequestBody RegisterCompanyRequest request) {
 
         User admin = userService.registerCompany(request);
 
@@ -40,7 +40,7 @@ public class AuthController {
     }
 
     @PostMapping("/register-user")
-    public ResponseEntity<AuthenticationResponse> registerUser(@Valid @RequestBody registerUserRequest request,
+    public ResponseEntity<AuthenticationResponse> registerUser(@Valid @RequestBody RegisterUserRequest request,
                                                                @AuthenticationPrincipal CustomUserDetails currentAdmin) {
 
         Company company = currentAdmin.getUser().getCompany();

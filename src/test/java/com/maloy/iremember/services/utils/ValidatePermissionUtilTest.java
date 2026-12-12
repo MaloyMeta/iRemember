@@ -25,47 +25,47 @@ class ValidatePermissionUtilTest {
 
     @Test
     void shouldAllowAccess_whenUserIsClientManager() {
-        // Arrange — подготовка данных
+        // Arrange
         User user = createUser(1l, UserRole.EMPLOYEE);
         Client client = createClient(user);
 
-        // Act — вызов тестируемого метода
-        // Assert — проверка результата
+        // Act
+        // Assert
         assertDoesNotThrow(() -> ValidatePermissionUtil.validatePermission(user, client));
     }
 
     @Test
     void shouldAllowAccess_whenUserIsAdmin() {
-        // Arrange — подготовка данных
+        // Arrange
         User admin = createUser(1l, UserRole.ADMIN);
         User clientManager = createUser(2l, UserRole.EMPLOYEE);
         Client client = createClient(clientManager);
 
-        // Act — вызов тестируемого метода
-        // Assert — проверка результата
+        // Act
+        // Assert
         assertDoesNotThrow(() -> ValidatePermissionUtil.validatePermission(admin, client));
     }
 
     @Test
     void shouldAllowAccess_whenUserIsAdminAndClientManager() {
-        // Arrange — подготовка данных
+        // Arrange
         User admin = createUser(1l, UserRole.ADMIN);
         Client client = createClient(admin);
 
-        // Act — вызов тестируемого метода
-        // Assert — проверка результата
+        // Act
+        // Assert
         assertDoesNotThrow(() -> ValidatePermissionUtil.validatePermission(admin, client));
     }
 
     @Test
     void shouldDenyAccess_whenUserNotAdminOrClientManager() {
-        // Arrange — подготовка данных
+        // Arrange
         User employee = createUser(1l, UserRole.EMPLOYEE);
         User clientManager = createUser(2l, UserRole.EMPLOYEE);
         Client client = createClient(clientManager);
 
-        // Act — вызов тестируемого метода
-        // Assert — проверка результата
+        // Act
+        // Assert
         assertThrows(PermissionDeniedException.class, () -> ValidatePermissionUtil.validatePermission(employee, client));
     }
 }

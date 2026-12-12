@@ -42,7 +42,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleIntegrity(DataIntegrityViolationException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(new ErrorResponse("Нельзя удалить: с этой записью связаны другие данные"));
+                .body(new ErrorResponse("Cannot delete: other data is linked to this record"));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

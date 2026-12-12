@@ -43,7 +43,6 @@ public class Client {
     @NotBlank
     private String lastName;
 
-    @NotBlank
     private String phone;
 
     @CreationTimestamp

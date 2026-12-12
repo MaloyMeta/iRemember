@@ -75,7 +75,7 @@ public class ClientNoteService {
                 .orElseThrow(()-> new ClientNotFoundException("Client with id: " + clientId + "not found"));
 
         ClientNote clientNote = clientNoteRepository.findByOwnerNoteAndClient(user, client)
-                .orElseThrow(()-> new RuntimeException("заглушка"));
+                .orElseThrow(()-> new RuntimeException("Client note not found"));
 
         clientNote.setText(request.text());
 
