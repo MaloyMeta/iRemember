@@ -2,6 +2,8 @@ package com.maloy.iremember.security;
 
 import com.maloy.iremember.controllers.auth.AuthController;
 import com.maloy.iremember.controllers.client.ClientController;
+import com.maloy.iremember.entity.user.User;
+import com.maloy.iremember.enums.user.UserRole;
 import com.maloy.iremember.security.jwt.JwtAuthenticationFilter;
 import com.maloy.iremember.security.jwt.JwtService;
 import com.maloy.iremember.services.client.ClientService;
@@ -15,6 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -81,5 +84,18 @@ public class SecurityTest {
         mockMvc.perform(post("/api/auth/register-user"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("Access Denied"));
+    }
+    @Test
+    void shouldReturnCurrentUser_whenAuthenticated() throws Exception{
+        User user = new User();
+        user.setEmail("admin@test.com");
+        user.setRole(UserRole.ADMIN);
+        user.setFirstName("Ilya");
+        user.setLastName("Hilo");
+
+        mockMvc.perform(get("/api/auth/me")
+                        .with(SecurityMockMvcRequestPostProcessors.user(new CustomUserDetails(user))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("ADMIN"));
     }
 }

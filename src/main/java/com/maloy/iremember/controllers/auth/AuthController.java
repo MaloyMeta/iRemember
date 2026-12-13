@@ -1,9 +1,6 @@
 package com.maloy.iremember.controllers.auth;
 
-import com.maloy.iremember.dto.auth.AuthenticationResponse;
-import com.maloy.iremember.dto.auth.LoginUserRequest;
-import com.maloy.iremember.dto.auth.RegisterCompanyRequest;
-import com.maloy.iremember.dto.auth.RegisterUserRequest;
+import com.maloy.iremember.dto.auth.*;
 import com.maloy.iremember.entity.user.Company;
 import com.maloy.iremember.entity.user.User;
 import com.maloy.iremember.security.CustomUserDetails;
@@ -16,10 +13,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -60,6 +54,13 @@ public class AuthController {
 
         String token = jwtService.generateToken(customUserDetails);
         return ResponseEntity.ok(new AuthenticationResponse(token));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<CurrentUserResponse> me(@AuthenticationPrincipal CustomUserDetails userDetails){
+        return ResponseEntity.ok(new CurrentUserResponse(userDetails.getUser().getEmail(),
+                userDetails.getUser().getFirstName(),userDetails.getUser().getLastName(),
+                userDetails.getUser().getRole()));
     }
 
 }

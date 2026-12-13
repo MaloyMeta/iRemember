@@ -14,7 +14,7 @@ aside{width:220px;background:var(--sf);border-right:1px solid var(--bd);padding:
 .logo{font-weight:700;font-size:18px;padding:4px 10px 18px;color:var(--ac)}
 nav a{display:block;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--mut)}
 nav a:hover{background:var(--ac2)}nav a.on{background:var(--ac2);color:var(--ac);font-weight:600}
-.me{margin-top:auto;display:flex;flex-direction:column;gap:6px}.me small{color:var(--mut);padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+.me{margin-top:auto;display:flex;flex-direction:column;gap:6px}.me b{padding:0 4px;font-size:14px}.me small{color:var(--mut);padding:0 4px;overflow:hidden;text-overflow:ellipsis}
 main{flex:1;padding:28px 34px;max-width:1200px}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 10px}.sub{color:var(--mut);margin:0 0 20px}
 .bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}.bar .sp{flex:1}
@@ -108,20 +108,22 @@ function authScreen(tab='in'){
 function shell(){
   const nav=[['dash','Overview'],['clients','Clients'],['fin','Finance'],['notes','My notes']];
   $('#app').innerHTML=`<aside><div class="logo">◐ iRemember</div><nav>${nav.map(([k,l])=>`<a data-v="${k}" class="${S.view==k?'on':''}">${l}</a>`).join('')}</nav>
-  <div class="me"><small>${esc(me())}</small><button class="ghost" id="au">+ Employee</button><button class="ghost" id="out">Sign out</button></div></aside><main id="main"></main>`;
+  <div class="me"><b>${esc(S.user.firstName+' '+S.user.lastName)}</b><small>${esc(S.user.email)} · ${S.user.role==='ADMIN'?'Admin':'Employee'}</small>${isAdmin()?'<button class="ghost" id="au">+ Employee</button>':''}<button class="ghost" id="out">Sign out</button></div></aside><main id="main"></main>`;
   document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{S.view=a.dataset.v;shell();render()});
-  $('#out').onclick=logout;$('#au').onclick=addUser;
+  $('#out').onclick=logout;if(isAdmin())$('#au').onclick=addUser;
 }
+const isAdmin=()=>S.user?.role==='ADMIN';
 const render=()=>run(()=>({dash,clients,fin,notes})[S.view]());
 function go(v){S.view=v;shell();render()}
-function boot(){const j=jwt();if(!S.t||!j||j.exp*1000<Date.now()){S.t=null;localStorage.removeItem('t');return authScreen()}shell();render()}
+function boot(){const j=jwt();if(!S.t||!j||j.exp*1000<Date.now()){S.t=null;S.user=null;localStorage.removeItem('t');return authScreen()}
+  run(async()=>{S.user=await api('/auth/me');shell();render()})}
 
 function addUser(){
   modal('New employee',`<form class="f" id="uf"><div><label>First name</label><input name="firstName" required></div><div><label>Last name</label><input name="lastName" required></div>
   <div><label>Username</label><input name="username" required></div><div><label>Email</label><input name="email" type="email" required></div>
   <div class="w"><label>Password</label><input name="password" type="password" required></div>
   <div class="w acts"><button type="button" class="ghost" onclick="closeM()">Cancel</button><button class="btn">Create</button></div></form>
-  <p class="sub">Only ADMIN can do this. The new user gets the EMPLOYEE role.</p>`);
+  <p class="sub">The new user gets the EMPLOYEE role.</p>`);
   $('#uf').onsubmit=e=>{e.preventDefault();run(async()=>{await api('/auth/register-user',{m:'POST',b:fd(e.target)});closeM();toast('Employee created')})};
 }
 
@@ -135,12 +137,12 @@ function onboarding(){
     <div class="card step off"><span class="num">2</span>
       <div><b>Record your first transaction</b><p class="sub">Client income and expenses will appear in the statistics.</p></div>
       <button class="ghost" disabled>Add a client first</button></div>
-    <div class="card step"><span class="num">3</span>
+    ${isAdmin()?`<div class="card step"><span class="num">3</span>
       <div><b>Invite an employee</b><p class="sub">They will get access to your company's clients.</p></div>
-      <button class="ghost" id="s3">+ Employee</button></div>
+      <button class="ghost" id="s3">+ Employee</button></div>`:''}
   </div>`;
   $('#s1').onclick=()=>{go('clients');newClient()};
-  $('#s3').onclick=addUser;
+  if(isAdmin())$('#s3').onclick=addUser;
 }
 
 async function dash(){
