@@ -7,6 +7,7 @@ import com.maloy.iremember.entity.client.Client;
 import com.maloy.iremember.entity.user.Company;
 import com.maloy.iremember.entity.user.User;
 import com.maloy.iremember.enums.client.ClientStatus;
+import com.maloy.iremember.exceptions.client.ClientContactRequiredException;
 import com.maloy.iremember.exceptions.client.ClientNotFoundException;
 import com.maloy.iremember.exceptions.finance.ClientHasTransactionsException;
 import com.maloy.iremember.exceptions.user.UserNotFoundException;
@@ -43,14 +44,14 @@ public class ClientService {
     @Transactional
     public ClientResponse createClient(ClientRequest clientRequest, Company company, User currentUser) {
         Client client = new Client();
-        client.setEmail(clientRequest.email());
+        client.setEmail(blankToNull(clientRequest.email()));
         client.setFirstName(clientRequest.firstName());
         client.setLastName(clientRequest.lastName());
-        client.setPhone(clientRequest.phone());
+        client.setPhone(blankToNull(clientRequest.phone()));
         client.setStatus(ClientStatus.NEW);
         client.setCompany(company);
         client.setLinkedManager(currentUser);
-
+        verifyRequiresClientPhoneEmail(client.getPhone(),client.getEmail());
         Client saved = clientRepository.save(client);
         return ClientResponse.fromEntity(saved);
     }
@@ -63,7 +64,7 @@ public class ClientService {
         validatePermission(currentUser, client);
 
         if(request.email() != null){
-            client.setEmail(request.email());
+            client.setEmail(blankToNull(request.email()));
         }
         if(request.firstName() != null){
             client.setFirstName(request.firstName());
@@ -72,7 +73,7 @@ public class ClientService {
             client.setLastName(request.lastName());
         }
         if(request.phone() != null){
-            client.setPhone(request.phone());
+            client.setPhone(blankToNull(request.phone()));
         }
         if(request.status() != null){
             client.setStatus(request.status());
@@ -86,7 +87,7 @@ public class ClientService {
             }
             client.setLinkedManager(user);
         }
-
+        verifyRequiresClientPhoneEmail(client.getPhone(),client.getEmail());
         Client saved = clientRepository.save(client);
         return ClientResponse.fromEntity(saved);
     }
@@ -106,5 +107,14 @@ public class ClientService {
         validatePermission(currentUser, client);
 
         clientRepository.delete(client);
+    }
+    private String blankToNull(String value){
+        return value == null || value.isBlank() ? null : value;
+    }
+
+    private void verifyRequiresClientPhoneEmail(String phone, String email){
+        if(blankToNull(phone) == null && blankToNull(email) == null){
+            throw new ClientContactRequiredException("At least one field is filled in: phone number or email");
+        }
     }
 }

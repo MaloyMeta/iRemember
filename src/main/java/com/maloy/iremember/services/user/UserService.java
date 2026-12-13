@@ -30,6 +30,7 @@ public class UserService {
         if(companyRepository.existsByCompanyEmail(request.company().companyEmail())){
             throw new CompanyAlreadyExistsException("Company with this email already exists");
         }
+        verifyUserEmail(request.admin().email());
         Company company = new Company();
         company.setCompanyName(request.company().companyName());
         company.setCompanyEmail(request.company().companyEmail());

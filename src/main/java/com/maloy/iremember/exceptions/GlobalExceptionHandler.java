@@ -2,6 +2,7 @@ package com.maloy.iremember.exceptions;
 
 import com.maloy.iremember.dto.exception.ErrorResponse;
 import com.maloy.iremember.dto.exception.ValidationErrorResponse;
+import com.maloy.iremember.exceptions.client.ClientContactRequiredException;
 import com.maloy.iremember.exceptions.common.ConflictException;
 import com.maloy.iremember.exceptions.common.NotFoundException;
 import com.maloy.iremember.exceptions.common.PermissionDeniedException;
@@ -61,5 +62,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException ex){
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(new ErrorResponse("Invalid email or password"));
+    }
+
+    @ExceptionHandler(ClientContactRequiredException.class)
+    public ResponseEntity<ErrorResponse> handleClientContactException(ClientContactRequiredException ex){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(ex.getMessage()));
     }
 }
